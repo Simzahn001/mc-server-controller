@@ -26,7 +26,7 @@ func (m commandInputModel) Init() tea.Cmd {
 	return textinput.Blink
 }
 
-func (m commandInputModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+func (m commandInputModel) Update(msg tea.Msg) (commandInputModel, tea.Cmd) {
 	var cmd tea.Cmd
 
 	m.textInput, cmd = m.textInput.Update(msg)

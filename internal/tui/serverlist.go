@@ -25,7 +25,7 @@ func (m serverListModel) Init() tea.Cmd {
 	return nil
 }
 
-func (m serverListModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+func (m serverListModel) Update(msg tea.Msg) (serverListModel, tea.Cmd) {
 
 	switch msg := msg.(type) {
 	case tea.KeyMsg:
@@ -46,7 +46,7 @@ func (m serverListModel) View() string {
 	return docStyle.Render(m.list.View())
 }
 
-func CreateModel(servers []internal.Server) serverListModel {
+func CreateServerListModel(servers []internal.Server) serverListModel {
 	var items []list.Item
 	for _, s := range servers {
 		items = append(items, item{name: s.Name, folder: s.Path})
