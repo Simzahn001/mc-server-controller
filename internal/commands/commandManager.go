@@ -74,7 +74,7 @@ type Command interface {
 func CreateCommands() []Command {
 	return []Command{
 		TestCommand{},
-		// Weitere Commands hier hinzufügen
+		AddServerCommand{},
 	}
 }
 
