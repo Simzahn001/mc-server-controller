@@ -21,11 +21,11 @@ func NewCommandManager() CommandManager {
 // this Command and the Command is still being added to the CommandManager. In this case, true and a error will be
 // returned.
 func (manager *CommandManager) AddCommand(command Command) (bool, error) {
-	if exists, _ := manager.getCommand(command.name); exists {
-		err := errors.New("The name " + command.name + " is already in use")
+	if exists, _ := manager.getCommand(command.Name()); exists {
+		err := errors.New("The name " + command.Name() + " is already in use")
 		return false, err
 	}
-	for _, alias := range command.aliases {
+	for _, alias := range command.Aliases() {
 		if exists, _ := manager.getCommand(alias); exists {
 			err := errors.New("The alias " + alias + "is already in use")
 			return true, err
@@ -39,16 +39,16 @@ func (manager *CommandManager) AddCommand(command Command) (bool, error) {
 // Otherwise, returns false and an empty Command.
 func (manager CommandManager) getCommand(input string) (bool, Command) {
 	for _, command := range manager.commands {
-		if command.name == input {
+		if command.Name() == input {
 			return true, command
 		}
-		for _, alias := range command.aliases {
+		for _, alias := range command.Aliases() {
 			if alias == input {
 				return true, command
 			}
 		}
 	}
-	return false, Command{}
+	return false, nil
 }
 
 func (manager CommandManager) GetCallback(input string) func() tea.Msg {
@@ -61,13 +61,21 @@ func (manager CommandManager) GetCallback(input string) func() tea.Msg {
 			}
 		}
 	}
-	return com.cmd
+	return com.Execute
 }
 
-type Command struct {
-	name, description string
-	aliases           []string
-	cmd               func() tea.Msg
+type Command interface {
+	Name() string
+	Description() string
+	Aliases() []string
+	Execute() tea.Msg
+}
+
+func CreateCommands() []Command {
+	return []Command{
+		TestCommand{},
+		// Weitere Commands hier hinzufügen
+	}
 }
 
 type CommandResultType int
