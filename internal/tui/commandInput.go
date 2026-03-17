@@ -15,6 +15,7 @@ func CreateCommandInputModel() CommandInputModel {
 	model.Placeholder = "test"
 	model.Focus()
 	model.CharLimit = 64
+	model.Width = 64
 
 	return CommandInputModel{
 		TextInput: model,

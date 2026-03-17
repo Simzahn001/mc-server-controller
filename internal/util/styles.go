@@ -1,4 +1,4 @@
-package tui
+package util
 
 import "github.com/charmbracelet/lipgloss"
 
@@ -14,4 +14,10 @@ var (
 	warningStyle         = lipgloss.NewStyle().Foreground(lipgloss.Color(3))
 	ErrorStyle           = lipgloss.NewStyle().Foreground(lipgloss.Color(9)).Bold(true)
 	sucessfulStyle       = normalStyle
+
+	// POPUP INPUT
+	PromptStyle       = lipgloss.NewStyle().Padding(1).PaddingTop(2).Align(lipgloss.Center)
+	InvalidInputStyle = lipgloss.NewStyle().Align(lipgloss.Center)
+	TextFieldStyle    = lipgloss.NewStyle().Border(lipgloss.RoundedBorder())
+	ProgressBarStyle  = lipgloss.NewStyle().Padding(1).Align(lipgloss.Center)
 )

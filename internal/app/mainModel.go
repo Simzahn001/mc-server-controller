@@ -5,6 +5,8 @@ import (
 	"mc-server-controller/internal"
 	"mc-server-controller/internal/commands"
 	"mc-server-controller/internal/tui"
+	"mc-server-controller/internal/tui/popupInput"
+	"mc-server-controller/internal/util"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
@@ -16,6 +18,7 @@ type MainModel struct {
 	commandOutput  tui.CommandOutputModel
 	state          ApplicationState
 	commandManager commands.CommandManager
+	popupModel     tea.Model
 	err            error
 }
 
@@ -23,6 +26,7 @@ type ApplicationState int
 
 const (
 	Main = iota
+	InputPopup
 	Quitting
 )
 
@@ -54,48 +58,67 @@ func (m MainModel) Init() tea.Cmd {
 }
 
 func (m MainModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	switch msg := msg.(type) {
-	case tea.KeyMsg:
-		switch msg.Type {
-		case tea.KeyEsc, tea.KeyCtrlC, tea.KeyCtrlQ:
+	if keyMsg, ok := msg.(tea.KeyMsg); ok {
+		if keyMsg.Type == tea.KeyEsc || keyMsg.Type == tea.KeyCtrlQ {
 			m.state = Quitting
 			return m, tea.Quit
-		case tea.KeyDown, tea.KeyUp, tea.KeyLeft, tea.KeyRight:
-			var cmd tea.Cmd
-			m.servers, cmd = m.servers.Update(msg)
-			return m, cmd
-		case tea.KeyEnter:
-			input := m.commandInput.TextInput.Value()
-			cmdCallback := m.commandManager.GetCallback(input)
-			m.commandInput.TextInput.SetValue("")
-			return m, cmdCallback
-
-		default:
-			var cmd tea.Cmd
-			m.commandInput, cmd = m.commandInput.Update(msg)
-			return m, cmd
 		}
-	case tea.WindowSizeMsg:
-
-		m.servers.List.SetWidth(msg.Width)
-		//7 for the input & 3 for the output...
-		m.servers.List.SetHeight(msg.Height - 7 - 3)
-
-	case commands.ResultMsg:
-		m.commandOutput, _ = m.commandOutput.Update(msg)
 	}
+
+	switch m.state {
+	case Main:
+		switch msg := msg.(type) {
+		case tea.KeyMsg:
+			switch msg.Type {
+			case tea.KeyDown, tea.KeyUp, tea.KeyLeft, tea.KeyRight:
+				var cmd tea.Cmd
+				m.servers, cmd = m.servers.Update(msg)
+				return m, cmd
+			case tea.KeyEnter:
+				input := m.commandInput.TextInput.Value()
+				cmdCallback := m.commandManager.GetCallback(input)
+				m.commandInput.TextInput.SetValue("")
+				return m, cmdCallback
+
+			default:
+				var cmd tea.Cmd
+				m.commandInput, cmd = m.commandInput.Update(msg)
+				return m, cmd
+			}
+		case tea.WindowSizeMsg:
+
+			m.servers.List.SetWidth(msg.Width)
+			//7 for the input & 3 for the output...
+			m.servers.List.SetHeight(msg.Height - 7 - 3)
+
+		case util.ResultMsg:
+			m.commandOutput, _ = m.commandOutput.Update(msg)
+		case popupInput.PopupInputModel:
+			m.popupModel = msg
+			m.state = InputPopup
+		}
+	case InputPopup:
+		var cmd tea.Cmd
+		m.popupModel, cmd = m.popupModel.Update(msg)
+		return m, cmd
+	}
+
 	return m, nil
 }
 
 func (m MainModel) View() string {
-	//this is necessary to achieve an empty screen after the app is exited
-	if m.state == Quitting {
+	switch m.state {
+	case Quitting:
 		return ""
+	case InputPopup:
+		return m.popupModel.View()
+	default:
+		return lipgloss.JoinVertical(
+			lipgloss.Top,
+			util.ServerlistStyle.Render(m.servers.View()),
+			m.commandOutput.View(),
+			util.CommandInputStyle.Render(m.commandInput.View()),
+		)
 	}
-	return lipgloss.JoinVertical(
-		lipgloss.Top,
-		tui.ServerlistStyle.Render(m.servers.View()),
-		m.commandOutput.View(),
-		tui.CommandInputStyle.Render(m.commandInput.View()),
-	)
+
 }

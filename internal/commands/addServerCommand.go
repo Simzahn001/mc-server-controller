@@ -1,6 +1,8 @@
 package commands
 
 import (
+	"mc-server-controller/internal/util"
+
 	tea "github.com/charmbracelet/bubbletea"
 )
 
@@ -19,8 +21,8 @@ func (com AddServerCommand) Aliases() []string {
 }
 
 func (com AddServerCommand) Execute() tea.Msg {
-	return ResultMsg{
-		ResultType: Error,
+	return util.ResultMsg{
+		ResultType: util.Error,
 		Output:     "This does not work yet!",
 	}
 }

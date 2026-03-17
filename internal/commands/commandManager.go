@@ -2,6 +2,7 @@ package commands
 
 import (
 	"errors"
+	"mc-server-controller/internal/util"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -55,8 +56,8 @@ func (manager CommandManager) GetCallback(input string) func() tea.Msg {
 	successful, com := manager.getCommand(input)
 	if !successful {
 		return func() tea.Msg {
-			return ResultMsg{
-				ResultType: CommandNotFound,
+			return util.ResultMsg{
+				ResultType: util.CommandNotFound,
 				Output:     input,
 			}
 		}
@@ -76,20 +77,4 @@ func CreateCommands() []Command {
 		TestCommand{},
 		AddServerCommand{},
 	}
-}
-
-type CommandResultType int
-
-const (
-	CommandNotFound = iota
-	Normal
-	Info
-	Warning
-	Error
-	Successful
-)
-
-type ResultMsg struct {
-	ResultType CommandResultType
-	Output     string
 }
